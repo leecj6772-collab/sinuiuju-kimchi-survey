@@ -1,0 +1,199 @@
+import { questions, regions, validate } from './questions.js'
+
+const content = document.querySelector('#content')
+const number = new Intl.NumberFormat('ko-KR')
+function element(tag, text, attributes = {}) {
+  const node = document.createElement(tag)
+  if (text) node.textContent = text
+  for (const [key,value] of Object.entries(attributes)) node.setAttribute(key,value)
+  return node
+}
+function heading(q, index, showStatus = false) {
+  const h = element('h2',null,{id:'label-'+q.key})
+  h.append(element('span',String(index+1),{class:'number'}),element('span',q.title))
+  if (showStatus) h.append(element('small',(q.optional?'선택':'필수')+(q.multiple?' · 복수 선택':'')))
+  return h
+}
+function errorBox() { return element('p',null,{class:'error',role:'alert'}) }
+function primary(text) { return element('button',text,{class:'primary',type:'submit'}) }
+async function post(path,data) {
+  let response
+  try {
+    response = await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  } catch {
+    throw new Error('연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요.')
+  }
+  const body = await response.json().catch(()=>({}))
+  if (!response.ok) throw new Error(body.error || '잠시 후 다시 시도해 주세요.')
+  return body
+}
+
+function survey() {
+  const form = element('form',null,{novalidate:''})
+  const submissionId = crypto.randomUUID()
+  questions.forEach((q,index)=>{
+    const field = element('fieldset',null,{'aria-labelledby':'label-'+q.key})
+    field.append(heading(q,index,true))
+    if(q.hint) field.append(element('p',q.hint,{class:'muted'}))
+    if (!q.options) {
+      field.append(element('textarea',null,{name:q.key,maxlength:'3000',required:'','aria-labelledby':'label-'+q.key,placeholder:'매장명, 이름, 연락처는 입력하지 말아 주세요.'}))
+    } else {
+      const choices = element('div',null,{class:'choices'})
+      for (const option of q.options) {
+        const label = element('label',null,{class:'choice'})
+        label.append(element('input',null,{name:q.key,value:option,type:q.multiple?'checkbox':'radio'}),element('span',option))
+        choices.append(label)
+      }
+      field.append(choices)
+      if(q.price) {
+        const label = element('label','희망 가격 (원)',{class:'price',hidden:''})
+        const price = element('input',null,{type:'number',name:q.key+'Price',inputmode:'numeric',min:'1',max:'999999999',step:'1',disabled:''})
+        label.append(price)
+        field.append(label)
+        field.addEventListener('change',()=>{
+          label.hidden = form.elements[q.key].value !== '기타'
+          price.disabled = label.hidden
+        })
+      }
+    }
+    form.append(field)
+  })
+  const error = errorBox()
+  const button = primary('설문 제출하기')
+  const footer = element('div',null,{class:'footer'})
+  footer.append(element('p','설문에 참여해 주셔서 감사합니다.',{class:'muted'}),button)
+  form.append(error,footer)
+  form.addEventListener('submit',async event=>{
+    event.preventDefault()
+    if (button.disabled) return
+    const fields = new FormData(form)
+    const payload = Object.fromEntries(fields)
+    for (const q of questions) {
+      if (q.multiple) payload[q.key] = fields.getAll(q.key)
+      if (q.price && payload[q.key] === '기타') payload[q.key+'Price'] = Number(fields.get(q.key+'Price'))
+    }
+    const result = validate(payload)
+    if (result.error) {
+      error.textContent = result.error
+      document.getElementById('label-'+result.key).scrollIntoView({block:'center'})
+      const target = fields.has(result.key+'Price') ? form.elements[result.key+'Price'] : form.querySelector('[name="'+result.key+'"]')
+      target.focus({preventScroll:true})
+      return
+    }
+    error.textContent = ''
+    button.disabled = true
+    button.textContent = '제출 중…'
+    try {
+      await post('submit',{id:submissionId,answers:result.answers})
+      const confirmation = element('section',null,{class:'panel',tabindex:'-1'})
+      confirmation.append(element('h2','설문을 제출했습니다.'),element('p','점주님의 의견을 보내주셔서 감사합니다.'))
+      content.replaceChildren(confirmation)
+      confirmation.focus()
+      window.scrollTo(0,0)
+    } catch (failure) {
+      error.textContent = failure.message
+      button.disabled = false
+      button.textContent = '설문 제출하기'
+    }
+  })
+  content.replaceChildren(form)
+}
+
+function dashboard(data) {
+  const summary = element('div',null,{class:'summary panel'})
+  const total = element('strong',null,{'aria-live':'polite'})
+  const label = element('label','지역 선택')
+  const select = element('select')
+  select.append(element('option','전체 지역',{value:''}))
+  for (const region of regions) {
+    const count = data.filter(row=>row.region===region).length
+    select.append(element('option',region+' ('+count+'건)',{value:region}))
+  }
+  label.append(select)
+  summary.append(total,label,element('a','잠그기',{href:'/results'}))
+  const sections = element('div')
+  content.replaceChildren(summary,sections)
+  function render() {
+    const rows = select.value ? data.filter(row=>row.region===select.value) : data
+    total.textContent = number.format(rows.length)+'건 응답'
+    sections.replaceChildren()
+    if (!rows.length) {
+      sections.append(element('p','이 지역에 접수된 응답이 없습니다.'))
+      return
+    }
+    sections.append(element('p','비율은 해당 문항에 응답한 인원 기준입니다. 복수 선택 문항의 합계는 100%를 넘을 수 있습니다.',{class:'muted'}))
+    questions.forEach((q,index)=>{
+      const group = element('section',null,{class:'group','aria-labelledby':'label-'+q.key})
+      group.append(heading(q,index))
+      const values = rows.map(row=>row.answers[q.key]).filter(value=>value?.length)
+      if (!q.options) {
+        const list = element('ul')
+        for (const value of values) list.append(element('li',value))
+        group.append(list)
+      } else {
+        group.append(element('p','문항 응답 '+values.length+'건',{class:'muted'}))
+        for (const option of q.options) {
+          const count = values.filter(value=>q.multiple?value.includes(option):value===option).length
+          const percent = values.length ? Math.round(100*count/values.length) : 0
+          const bar = element('div',null,{class:'bar'})
+          const caption = element('div')
+          caption.append(element('span',option),element('span',count+'건 · '+percent+'%'))
+          bar.append(caption,element('meter',null,{min:'0',max:'100',value:String(percent),'aria-label':option}))
+          group.append(bar)
+        }
+        if (q.price) {
+          const amounts = rows.map(row=>row.answers[q.key+'Price']).filter(Number.isSafeInteger)
+          if (amounts.length) {
+            const details = element('details')
+            const list = element('ul')
+            for (const amount of amounts) list.append(element('li',number.format(amount)+'원'))
+            details.append(element('summary','기타 희망 가격 '+amounts.length+'건'),list)
+            group.append(details)
+          }
+        }
+      }
+      sections.append(group)
+    })
+  }
+  select.addEventListener('change',render)
+  render()
+}
+
+function results() {
+  document.title = '설문 결과 | 신의주찹쌀순대'
+  document.querySelector('h1').textContent = '김치 사용 실태 조사 결과'
+  document.querySelector('header p').textContent = '전체 응답과 지역별 결과를 확인할 수 있습니다.'
+  const nav = document.querySelector('#nav')
+  nav.href = '/'
+  nav.textContent = '설문으로 돌아가기'
+  const form = element('form',null,{class:'panel'})
+  const label = element('label','결과 열람 비밀번호')
+  const password = element('input',null,{type:'password',required:'',inputmode:'numeric',autocomplete:'current-password',maxlength:'64'})
+  label.append(password)
+  const error = errorBox()
+  const button = primary('결과 열기')
+  const footer = element('div',null,{class:'footer'})
+  footer.append(button)
+  form.append(label,error,footer)
+  form.addEventListener('submit',async event=>{
+    event.preventDefault()
+    if (button.disabled) return
+    button.disabled = true
+    error.textContent = ''
+    try {
+      const data = await post('results',{password:password.value})
+      password.value = ''
+      dashboard(data.rows)
+    } catch (failure) {
+      error.textContent = failure.message
+    } finally {
+      button.disabled = false
+    }
+  })
+  content.replaceChildren(form)
+}
+
+if (location.pathname.replace(/\/$/,'') === '/results') {
+  results()
+  window.addEventListener('pageshow',event=>{ if (event.persisted) results() })
+} else survey()
