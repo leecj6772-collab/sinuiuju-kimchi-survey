@@ -162,13 +162,15 @@ function dashboard(data) {
         group.append(list)
       } else {
         group.append(element('p','문항 응답 '+values.length+'건',{class:'muted'}))
-        for (const option of q.options) {
+        const previousOptions = q.price ? [...new Set(values.filter(value=>!q.options.includes(value)))] : []
+        for (const option of [...q.options,...previousOptions]) {
           const count = values.filter(value=>q.multiple?value.includes(option):value===option).length
           const percent = values.length ? Math.round(100*count/values.length) : 0
           const bar = element('div',null,{class:'bar'})
           const caption = element('div')
-          caption.append(element('span',optionLabel(q,option)),element('span',count+'건 · '+percent+'%'))
-          bar.append(caption,element('meter',null,{min:'0',max:'100',value:String(percent),'aria-label':optionLabel(q,option)}))
+          const display = previousOptions.includes(option) ? option+' (이전 가격 구간)' : optionLabel(q,option)
+          caption.append(element('span',display),element('span',count+'건 · '+percent+'%'))
+          bar.append(caption,element('meter',null,{min:'0',max:'100',value:String(percent),'aria-label':display}))
           group.append(bar)
         }
         if (q.price) {
