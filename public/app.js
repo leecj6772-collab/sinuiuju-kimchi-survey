@@ -100,27 +100,56 @@ function survey() {
 }
 
 function dashboard(data) {
-  const summary = element('div',null,{class:'summary panel'})
-  const total = element('strong',null,{'aria-live':'polite'})
+  const summary = element('section',null,{class:'summary panel','aria-labelledby':'result-scope'})
+  const overview = element('div',null,{'aria-live':'polite'})
+  const scope = element('h2','전체 종합 결과',{id:'result-scope'})
+  const total = element('strong')
+  overview.append(scope,total)
+
   const label = element('label','지역 선택')
   const select = element('select')
-  select.append(element('option','전체 지역',{value:''}))
-  for (const region of regions) {
-    const count = data.filter(row=>row.region===region).length
-    select.append(element('option',region+' ('+count+'건)',{value:region}))
-  }
+  select.append(element('option','전체 종합 결과',{value:''}))
   label.append(select)
-  summary.append(total,label,element('a','잠그기',{href:'/results'}))
-  const sections = element('div')
-  content.replaceChildren(summary,sections)
+  summary.append(overview,label,element('a','잠그기',{href:'/results'}))
+
+  const regional = element('section',null,{class:'regional-overview','aria-labelledby':'regional-heading'})
+  regional.append(element('h2','지역별 응답 현황',{id:'regional-heading'}))
+  const regionCards = element('div',null,{class:'region-cards'})
+  const rowsByRegion = new Map(regions.map(region=>[region,[]]))
+  for (const row of data) rowsByRegion.get(row.region)?.push(row)
+
+  const regionButtons = new Map()
+  for (const [region,rows] of rowsByRegion) {
+    const count = number.format(rows.length)+'건'
+    select.append(element('option',region+' ('+count+')',{value:region}))
+    const card = element('button',null,{type:'button',class:'region-card','aria-pressed':'false'})
+    card.append(element('span',region),element('strong',count))
+    card.addEventListener('click',()=>{
+      select.value = region
+      render()
+    })
+    regionButtons.set(region,card)
+    regionCards.append(card)
+  }
+  regional.append(regionCards)
+  const sections = element('section',null,{'aria-labelledby':'question-results'})
+  content.replaceChildren(summary,regional,sections)
+
   function render() {
-    const rows = select.value ? data.filter(row=>row.region===select.value) : data
+    const selectedRegion = select.value
+    const rows = rowsByRegion.get(selectedRegion) ?? data
+    scope.textContent = selectedRegion ? selectedRegion+' 지역 결과' : '전체 종합 결과'
     total.textContent = number.format(rows.length)+'건 응답'
-    sections.replaceChildren()
+    for (const [region,button] of regionButtons) {
+      button.setAttribute('aria-pressed',String(region===selectedRegion))
+    }
+    sections.replaceChildren(element('h2','문항별 결과',{id:'question-results'}))
     if (!rows.length) {
-      sections.append(element('p','이 지역에 접수된 응답이 없습니다.'))
+      const emptyMessage = selectedRegion ? selectedRegion+' 지역에 접수된 응답이 없습니다.' : '아직 접수된 설문 응답이 없습니다.'
+      sections.append(element('p',emptyMessage,{class:'muted'}))
       return
     }
+
     sections.append(element('p','비율은 해당 문항에 응답한 인원 기준입니다. 복수 선택 문항의 합계는 100%를 넘을 수 있습니다.',{class:'muted'}))
     questions.forEach((q,index)=>{
       const group = element('section',null,{class:'group','aria-labelledby':'label-'+q.key})
