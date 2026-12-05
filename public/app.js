@@ -36,7 +36,7 @@ function survey() {
     field.append(heading(q,index,true))
     if(q.hint) field.append(element('p',q.hint,{class:'muted'}))
     if (!q.options) {
-      field.append(element('textarea',null,{name:q.key,maxlength:'3000',required:'','aria-labelledby':'label-'+q.key,placeholder:'매장명, 이름, 연락처는 입력하지 말아 주세요.'}))
+      field.append(element('textarea',null,{name:q.key,maxlength:'3000',required:'','aria-labelledby':'label-'+q.key,placeholder:'(솔직히 의견 부탁드립니다)'}))
     } else {
       const choices = element('div',null,{class:'choices'})
       for (const option of q.options) {
