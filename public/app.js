@@ -14,6 +14,7 @@ function heading(q, index, showStatus = false) {
   if (showStatus) h.append(element('small',(q.optional?'선택':'필수')+(q.multiple?' · 복수 선택':'')))
   return h
 }
+function optionLabel(q,option) { return q.price && option === '기타' ? '기타(직접입력)' : option }
 function errorBox() { return element('p',null,{class:'error',role:'alert'}) }
 function primary(text) { return element('button',text,{class:'primary',type:'submit'}) }
 async function post(path,data) {
@@ -41,7 +42,7 @@ function survey() {
       const choices = element('div',null,{class:'choices'})
       for (const option of q.options) {
         const label = element('label',null,{class:'choice'})
-        label.append(element('input',null,{name:q.key,value:option,type:q.multiple?'checkbox':'radio'}),element('span',option))
+        label.append(element('input',null,{name:q.key,value:option,type:q.multiple?'checkbox':'radio'}),element('span',optionLabel(q,option)))
         choices.append(label)
       }
       field.append(choices)
@@ -166,8 +167,8 @@ function dashboard(data) {
           const percent = values.length ? Math.round(100*count/values.length) : 0
           const bar = element('div',null,{class:'bar'})
           const caption = element('div')
-          caption.append(element('span',option),element('span',count+'건 · '+percent+'%'))
-          bar.append(caption,element('meter',null,{min:'0',max:'100',value:String(percent),'aria-label':option}))
+          caption.append(element('span',optionLabel(q,option)),element('span',count+'건 · '+percent+'%'))
+          bar.append(caption,element('meter',null,{min:'0',max:'100',value:String(percent),'aria-label':optionLabel(q,option)}))
           group.append(bar)
         }
         if (q.price) {
