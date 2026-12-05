@@ -162,7 +162,7 @@ function dashboard(data) {
 function results() {
   document.title = '설문 결과 | 신의주찹쌀순대'
   document.querySelector('h1').textContent = '김치 사용 실태 조사 결과'
-  document.querySelector('header p').textContent = '전체 응답과 지역별 결과를 확인할 수 있습니다.'
+  document.querySelector('#intro').replaceChildren(element('p','전체 응답과 지역별 결과를 확인할 수 있습니다.'))
   const nav = document.querySelector('#nav')
   nav.href = '/'
   nav.textContent = '설문으로 돌아가기'
