@@ -28,3 +28,4 @@ input:not([type=radio],[type=checkbox]),select,textarea{display:block;width:100%
 .region-card strong{color:var(--red)}
 .region-card:hover,.region-card[aria-pressed=true]{border-color:var(--red);background:#fcf0ef}
 #question-results{margin:0}
+.survey-thanks{margin:0;color:#5f5047;font-size:1rem;font-weight:700}

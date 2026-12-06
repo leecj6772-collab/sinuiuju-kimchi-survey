@@ -73,7 +73,7 @@ function survey() {
   const error = errorBox()
   const button = primary('설문 제출하기')
   const footer = element('div',null,{class:'footer'})
-  footer.append(element('p','설문에 참여해 주셔서 감사합니다.',{class:'muted'}),button)
+  footer.append(element('p','설문에 참여해 주셔서 감사합니다.',{class:'survey-thanks'}),button)
   form.append(error,footer)
   form.addEventListener('submit',async event=>{
     event.preventDefault()
