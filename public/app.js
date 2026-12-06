@@ -159,7 +159,7 @@ function dashboard(data) {
       return
     }
 
-    sections.append(element('p','비율은 해당 문항에 응답한 인원 기준입니다. 복수 선택 문항의 합계는 100%를 넘을 수 있습니다.',{class:'muted'}))
+    sections.append(element('p','비율은 해당 문항에 응답한 인원 기준입니다. 복수 선택이 가능했던 문항의 합계는 100%를 넘을 수 있습니다.',{class:'muted'}))
     questions.forEach((q,index)=>{
       const group = element('section',null,{class:'group','aria-labelledby':'label-'+q.key})
       group.append(heading(q,index))
@@ -170,9 +170,9 @@ function dashboard(data) {
         group.append(list)
       } else {
         group.append(element('p','문항 응답 '+values.length+'건',{class:'muted'}))
-        const previousOptions = !q.multiple ? [...new Set(values.filter(value=>!q.options.includes(value)))] : []
+        const previousOptions = !q.multiple ? [...new Set(values.filter(value=>typeof value === 'string' && !q.options.includes(value)))] : []
         for (const option of [...q.options,...previousOptions]) {
-          const count = values.filter(value=>q.multiple?value.includes(option):value===option).length
+          const count = values.filter(value=>Array.isArray(value) ? value.includes(option) : value===option).length
           const percent = values.length ? Math.round(100*count/values.length) : 0
           const bar = element('div',null,{class:'bar'})
           const caption = element('div')

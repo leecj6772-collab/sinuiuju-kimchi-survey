@@ -6,7 +6,7 @@ const seokbakjiPrices = ['25,000원~27,000원','27,000원~29,000원','30,000원~
 export const questions = [
   { key:'region', title:'매장이 위치한 지역은 어디인가요?', options:regions },
   { key:'types', title:'현재 매장에서 사용하는 김치 종류는 무엇인가요? (복수선택)', options:types, multiple:true },
-  { key:'sources', title:'현재 사용하는 김치는 어떻게 조달하시나요? (복수선택)', options:['본사 제품','사입 제품','직접 제조','본사 + 사입 제품','본사 + 직접 제조','사입 + 직접 제조'], multiple:true },
+  { key:'sources', title:'현재 사용하는 김치는 어떻게 조달하시나요?', options:['본사 제품','사입 제품','직접 제조','본사 + 사입 제품','본사 + 직접 제조','사입 + 직접 제조'] },
   { key:'preferred', title:'국밥에 가장 잘 어울린다고 생각하는 김치는 무엇인가요?', options:types },
   { key:'reasons', title:'본사 김치를 사용하지 않는 이유는 무엇인가요? (복수선택)', options:['공급 가격이 비싸다','인터넷에서 판매하는 제품이 잘 나와 있다','품질이 좋지 않다','김치는 직접 제조하는 것이 좋다','맛이 없다',usesHeadquartersKimchi], multiple:true, exclusive:usesHeadquartersKimchi },
   { key:'seokbakji', title:'석박지의 적당한 공급 가격이 얼마라고 생각하십니까? (10kg 기준)', options:seokbakjiPrices, price:true },
