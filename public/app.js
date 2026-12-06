@@ -14,7 +14,7 @@ function heading(q, index, showStatus = false) {
   if (showStatus) h.append(element('small','필수'))
   return h
 }
-function optionLabel(q,option) { return q.price && option === '기타' ? '기타(직접입력)' : option }
+function optionLabel(q,option) { return (q.price || q.otherText) && option === '기타' ? '기타(직접입력)' : option }
 function errorBox() { return element('p',null,{class:'error',role:'alert'}) }
 function primary(text) { return element('button',text,{class:'primary',type:'submit'}) }
 async function post(path,data) {
@@ -54,14 +54,17 @@ function survey() {
         })
       }
       field.append(choices)
-      if(q.price) {
-        const label = element('label','희망 가격 (원)',{class:'price',hidden:''})
-        const price = element('input',null,{type:'number',name:q.key+'Price',inputmode:'numeric',min:'1',max:'999999999',step:'1',disabled:''})
-        label.append(price)
+      if (q.price || q.otherText) {
+        const label = element('label',q.price?'희망 가격 (원)':'김치 이름',{class:'price',hidden:''})
+        const input = q.price
+          ? element('input',null,{type:'number',name:q.key+'Price',inputmode:'numeric',min:'1',max:'999999999',step:'1',disabled:''})
+          : element('input',null,{type:'text',name:q.key+'Other',maxlength:'100',placeholder:'김치 이름을 입력해 주세요.',disabled:''})
+        label.append(input)
         field.append(label)
         field.addEventListener('change',()=>{
           label.hidden = form.elements[q.key].value !== '기타'
-          price.disabled = label.hidden
+          input.disabled = label.hidden
+          input.required = !label.hidden
         })
       }
     }
@@ -85,7 +88,8 @@ function survey() {
     if (result.error) {
       error.textContent = result.error
       document.getElementById('label-'+result.key).scrollIntoView({block:'center'})
-      const target = fields.has(result.key+'Price') ? form.elements[result.key+'Price'] : form.querySelector('[name="'+result.key+'"]')
+      const detail = [result.key+'Price',result.key+'Other'].find(name=>fields.has(name))
+      const target = detail ? form.elements[detail] : form.querySelector('[name="'+result.key+'"]')
       target.focus({preventScroll:true})
       return
     }
@@ -180,6 +184,16 @@ function dashboard(data) {
           caption.append(element('span',display),element('span',count+'건 · '+percent+'%'))
           bar.append(caption,element('meter',null,{min:'0',max:'100',value:String(percent),'aria-label':display}))
           group.append(bar)
+        }
+        if (q.otherText) {
+          const names = rows.map(row=>row.answers[q.key+'Other']).filter(name=>typeof name === 'string' && name.trim())
+          if (names.length) {
+            const details = element('details')
+            const list = element('ul')
+            for (const name of names) list.append(element('li',name))
+            details.append(element('summary','기타 김치 직접입력 '+names.length+'건'),list)
+            group.append(details)
+          }
         }
         if (q.price) {
           const amounts = rows.map(row=>row.answers[q.key+'Price']).filter(Number.isSafeInteger)
