@@ -11,7 +11,7 @@ function element(tag, text, attributes = {}) {
 function heading(q, index, showStatus = false) {
   const h = element('h2',null,{id:'label-'+q.key})
   h.append(element('span',String(index+1),{class:'number'}),element('span',q.title))
-  if (showStatus) h.append(element('small',(q.optional?'선택':'필수')+(q.multiple?' · 복수 선택':'')))
+  if (showStatus) h.append(element('small','필수'))
   return h
 }
 function optionLabel(q,option) { return q.price && option === '기타' ? '기타(직접입력)' : option }
@@ -35,15 +35,23 @@ function survey() {
   questions.forEach((q,index)=>{
     const field = element('fieldset',null,{'aria-labelledby':'label-'+q.key})
     field.append(heading(q,index,true))
-    if(q.hint) field.append(element('p',q.hint,{class:'muted'}))
     if (!q.options) {
-      field.append(element('textarea',null,{name:q.key,maxlength:'3000',required:'','aria-labelledby':'label-'+q.key,placeholder:'(솔직히 의견 부탁드립니다)'}))
+      field.append(element('textarea',null,{name:q.key,maxlength:'3000',required:'','aria-labelledby':'label-'+q.key,placeholder:'( 솔직한 의견 부탁드립니다)'}))
     } else {
       const choices = element('div',null,{class:'choices'})
       for (const option of q.options) {
         const label = element('label',null,{class:'choice'})
         label.append(element('input',null,{name:q.key,value:option,type:q.multiple?'checkbox':'radio'}),element('span',optionLabel(q,option)))
         choices.append(label)
+      }
+      if (q.exclusive) {
+        choices.addEventListener('change',event=>{
+          const selected = event.target
+          if (!selected.checked) return
+          for (const input of choices.querySelectorAll('input')) {
+            if (input !== selected && (selected.value === q.exclusive || input.value === q.exclusive)) input.checked = false
+          }
+        })
       }
       field.append(choices)
       if(q.price) {
