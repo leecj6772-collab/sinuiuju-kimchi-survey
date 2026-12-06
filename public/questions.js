@@ -12,7 +12,7 @@ export const questions = [
   { key:'seokbakji', title:'석박지의 적당한 공급 가격이 얼마라고 생각하십니까? (10kg 기준)', options:seokbakjiPrices, price:true },
   { key:'kkakdugi', title:'깍두기의 적당한 공급 가격이 얼마라고 생각하십니까? (10kg 기준)', options:['16,000원~20,000원','21,000원~24,000원','25,000원~28,000원','29,000원~32,000원','기타'], price:true },
   { key:'origin', title:'어떤 원산지의 김치를 선호하시나요?', options:['국내산','중국산','원산지는 상관없다'] },
-  { key:'awareness', title:'김치가 본사 필수 구매 품목이라는 점을 알고 계셨나요?', options:['알고 있다','전혀 몰랐다','알고 있지만 본사에서 관리하지 않는 것 같다','기타'] },
+  { key:'awareness', title:'김치가 본사 필수 구매 품목이라는 점을 알고 계셨나요?', options:['알고 있다','전혀 몰랐다','알고 있지만 본사에서 관리하지 않는 것 같다'] },
   { key:'feedback', title:'김치와 관련해 본사에 바라는 점을 적어주세요.' }
 ]
 

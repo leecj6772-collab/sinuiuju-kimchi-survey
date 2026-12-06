@@ -5,7 +5,7 @@ body{margin:0;padding:24px 12px 38px}main{max-width:752px;margin:auto;background
 .page-header img{width:185px;height:auto}
 h1{font-family:"Batang",serif;font-size:clamp(1.6rem,5vw,2.35rem);line-height:1.28;margin:0;word-break:keep-all}
 h1 span{display:block}
-.survey-intro{max-width:560px;width:100%;color:#5f5047;font-size:.95rem;word-break:keep-all}
+.survey-intro{max-width:560px;width:100%;color:#5f5047;font-size:.95rem;font-weight:550;word-break:keep-all}
 .survey-intro p{margin:0}
 .survey-intro p+p{margin-top:9px}
 a{color:var(--red);font-weight:700;text-underline-offset:4px}
@@ -13,6 +13,7 @@ fieldset,section.group{border:0;border-bottom:1px solid var(--line);margin:0;pad
 .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 fieldset[aria-labelledby="label-origin"] .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
 fieldset:is([aria-labelledby="label-sources"],[aria-labelledby="label-reasons"],[aria-labelledby="label-seokbakji"],[aria-labelledby="label-kkakdugi"],[aria-labelledby="label-awareness"]) .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+fieldset[aria-labelledby="label-awareness"] .choice:last-child{grid-column:1/-1}
 .choice{position:relative;display:flex;min-width:0;cursor:pointer}
 .choice span,button{border:1px solid #ded8d2;border-radius:12px;padding:14px 17px;background:#fff;color:inherit;font:inherit;font-weight:650}.choice span{display:flex;align-items:center;width:100%;min-height:52px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .choice input{position:absolute;opacity:0}.choice input:checked+span{border-color:var(--red);background:#fcf0ef;color:var(--red)}.choice input:focus-visible+span,:focus-visible{outline:3px solid #a84c48;outline-offset:3px}.choice:hover span{border-color:var(--red)}
