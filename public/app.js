@@ -63,7 +63,7 @@ function survey() {
         label.append(input)
         field.append(label)
         field.addEventListener('change',()=>{
-          label.hidden = form.elements[q.key].value !== '기타'
+          label.hidden = !choices.querySelector('input[value="기타"]:checked')
           input.disabled = label.hidden
           input.required = !label.hidden
         })
