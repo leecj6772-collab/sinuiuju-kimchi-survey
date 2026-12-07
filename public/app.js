@@ -35,6 +35,7 @@ function survey() {
   questions.forEach((q,index)=>{
     const field = element('fieldset',null,{'aria-labelledby':'label-'+q.key})
     field.append(heading(q,index,true))
+    if (q.hint) field.append(element('p',q.hint,{class:'muted'}))
     if (!q.options) {
       field.append(element('textarea',null,{name:q.key,maxlength:'3000',required:'','aria-labelledby':'label-'+q.key,placeholder:'( 솔직한 의견 부탁드립니다)'}))
     } else {
@@ -174,7 +175,7 @@ function dashboard(data) {
         group.append(list)
       } else {
         group.append(element('p','문항 응답 '+values.length+'건',{class:'muted'}))
-        const previousOptions = !q.multiple ? [...new Set(values.filter(value=>typeof value === 'string' && !q.options.includes(value)))] : []
+        const previousOptions = [...new Set(values.flat().filter(value=>typeof value === 'string' && !q.options.includes(value)))]
         for (const option of [...q.options,...previousOptions]) {
           const count = values.filter(value=>Array.isArray(value) ? value.includes(option) : value===option).length
           const percent = values.length ? Math.round(100*count/values.length) : 0
