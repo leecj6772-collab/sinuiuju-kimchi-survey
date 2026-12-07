@@ -1,7 +1,7 @@
 export const regions = ['서울','경기','인천','강원','충청','전라','경상']
 const types = ['석박지','깍두기','무생채','배추겉절이','기타']
 const usesHeadquartersKimchi = '해당 없음(본사 김치 사용 중)'
-const seokbakjiPrices = ['25,000원~27,000원','27,000원~29,000원','30,000원~32,000원','34,000원~36,000원','기타']
+const seokbakjiPrices = ['25,000원~27,000원','28,000원~30,000원','31,000원~33,000원','34,000원~36,000원','기타']
 
 export const questions = [
   { key:'region', title:'매장이 위치한 지역은 어디인가요?', options:regions },
