@@ -1,1 +1,23 @@
-{"framework":null,"buildCommand":"node build.js","outputDirectory":"dist","rewrites":[{"source":"/results","destination":"/index.html"}]}
+{
+  "framework": null,
+  "buildCommand": "node build.js",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/results",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://sinuiuju-kimchi-survey.leecj6772.workers.dev/",
+      "permanent": false
+    },
+    {
+      "source": "/results",
+      "destination": "https://sinuiuju-kimchi-survey.leecj6772.workers.dev/results",
+      "permanent": false
+    }
+  ]
+}
